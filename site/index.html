@@ -96,6 +96,19 @@ flowchart LR
 <tr><td>Rules</td><td><code>rules.toml</code>: organisation hours and holidays, categories with keywords, examples, reply template and document, plus out-of-scope examples.</td></tr>
 </table>
 
+<h3>How the AI works</h3>
+<table>
+<tr><th>Model</th><th>Job</th><th>Why this choice</th></tr>
+<tr><td><b>all-mpnet-base-v2</b><br>sentence-transformers, 768-dim</td><td>Embeds every email and finds the closest labelled examples by cosine similarity.</td><td>Reads paraphrases, typos and Bangla mixed with English; about 60 ms on a CPU; no GPU and no training run.</td></tr>
+<tr><td><b>Qwen2.5 1.5B</b><br>Ollama or vLLM, optional</td><td>Breaks ties only when the two layers disagree (13% of test emails).</td><td>Temperature 0 and a JSON schema that allows only the two candidates or "none", so it can choose but never invent.</td></tr>
+</table>
+<ul>
+  <li><b>No cloud AI.</b> Every model runs on the same machine; the embedding model ships inside the Docker image and loads offline, so customer email never leaves the server.</li>
+  <li><b>No generated replies.</b> Models only pick a category. The customer always gets an approved template and document, so a model cannot write a word the customer reads.</li>
+  <li><b>No fine-tuning.</b> It learns from examples: a reviewer's correction becomes a new example, live on the next poll.</li>
+  <li><b>No unmeasured claims.</b> Each layer is scored on its own on a held-out test set (<a href="#evaluation">Evaluation</a>).</li>
+</ul>
+
 <h3>Decision flow</h3>
 <ol class="flow">
   <li><b>Guards.</b> Skip bounces, mailing lists, auto replies and no-reply senders. Hold mail that fails sender authentication, has a Reply-To on another domain, or answers one of our own replies.</li>

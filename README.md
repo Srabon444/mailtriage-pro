@@ -15,7 +15,7 @@ Two layers vote on every email: a **keyword layer** and a **semantic similarity 
 reply and document. When they do not, a small local LLM may choose between their two candidates, or a person
 decides. Anything that looks like a complaint goes to a person.
 
-[![Walkthrough: 14 demo emails triaged, a review, the evaluation (1:30)](site/media/walkthrough-preview.gif)](https://srabon444.github.io/mailtriage-pro/#walkthrough)
+[![Walkthrough: 14 demo emails triaged, a review, the evaluation (1:17)](site/media/walkthrough-preview.gif)](https://srabon444.github.io/mailtriage-pro/#walkthrough)
 
 <p align="center"><a href="https://srabon444.github.io/mailtriage-pro/#walkthrough">▶ Watch the walkthrough</a> · <a href="site/media/walkthrough.mp4">MP4 in this repo</a></p>
 
@@ -24,6 +24,22 @@ decides. Anything that looks like a complaint goes to a person.
 | [**System design**](https://srabon444.github.io/mailtriage-pro/) | Architecture, decision flow, database design and evaluation |
 | [**Rules**](mailtriage/rules.toml) | Categories, keywords, examples, reply templates and documents in one file |
 | [**License**](LICENSE) | MIT |
+
+## How the AI works
+
+| Model | Job | Why this choice |
+| --- | --- | --- |
+| **all-mpnet-base-v2** · sentence-transformers, 768-dim | Embeds every email and finds the closest labelled examples by cosine similarity | Reads paraphrases, typos and Bangla mixed with English; about 60 ms on a CPU; no GPU and no training run |
+| **Qwen2.5 1.5B** · Ollama or vLLM, optional | Breaks ties only when the two layers disagree (13% of test emails) | Temperature 0 and a JSON schema that allows only the two candidates or `none`, so it can choose but never invent |
+
+What it deliberately does not do:
+
+- **No cloud AI.** Every model runs on the same machine; the embedding model ships inside the Docker image and loads
+  offline, so customer email never leaves the server.
+- **No generated replies.** Models only pick a category. The customer always gets an approved template and document,
+  so a model cannot write a word the customer reads.
+- **No fine-tuning.** It learns from examples: a reviewer's correction becomes a new example, live on the next poll.
+- **No unmeasured claims.** Each layer is scored on its own on a held-out test set ([Evaluation](#evaluation)).
 
 ## Screenshots
 
