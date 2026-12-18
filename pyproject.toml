@@ -1,0 +1,25 @@
+[project]
+name = "mailtriage-pro"
+version = "1.0.0"
+description = "Two-layer email triage: keyword rules plus sentence embeddings, with a small LLM as tie-breaker."
+requires-python = ">=3.12"
+license = "MIT"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101", "S608", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]
+"scripts/*" = ["S603", "S607"]
+
+[tool.pytest.ini_options]
+markers = [
+  "slow: loads the real sentence-transformers model",
+  "e2e: needs GreenMail running (docker compose up mail)",
+]
+addopts = "-m 'not slow and not e2e'"

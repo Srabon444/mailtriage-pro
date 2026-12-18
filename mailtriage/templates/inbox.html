@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Inbox · MailTriage Pro{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Inbox</h1>
+  <form method="get" class="filters">
+    <select name="status" aria-label="Status">
+      <option value="">All statuses</option>
+      {% for key, label in STATUS_LABELS.items() %}<option value="{{ key }}" {% if key == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <select name="category" aria-label="Category">
+      <option value="">All categories</option>
+      {% for key, c in rules.categories.items() %}<option value="{{ key }}" {% if key == category %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="secondary">Filter</button>
+  </form>
+</div>
+{% if emails %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Ref</th><th>Email</th><th>Category</th><th>Decided by</th><th>Status</th><th>Received (UTC)</th></tr></thead>
+  <tbody>{% for email in emails %}{% include "_row.html" %}{% endfor %}</tbody>
+</table></div>
+{% else %}
+<p class="empty">No emails yet. Run <code>python -m mailtriage.demo</code> to send some.</p>
+{% endif %}
+{% endblock %}

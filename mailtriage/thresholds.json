@@ -1,0 +1,8 @@
+{
+  "t": 0.48,
+  "t_low": 0.3,
+  "t_strict": 0.48,
+  "margin": 0.04,
+  "human_gap": 0.1,
+  "kw_min_hits": 1
+}

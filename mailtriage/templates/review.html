@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Review · MailTriage Pro{% endblock %}
+{% block content %}
+<div class="head"><h1>Review queue</h1><p class="muted">Oldest first. Every email here needs a person.</p></div>
+{% if emails %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Waiting</th><th>Email</th><th>Best guess</th><th>Why it is here</th></tr></thead>
+  <tbody>
+  {% for email in emails %}
+    {% set badge = age_badge(email.received_at) %}
+    {% set cat = email.predicted %}
+    <tr>
+      <td class="nowrap"><span class="age {{ badge[1] }}">{{ badge[0] }}</span></td>
+      <td><a href="/emails/{{ email.id }}" class="subject">{{ email.subject or "(no subject)" }}</a><div class="muted small">{{ reference(email.id) }} · {{ email.from_addr }}</div></td>
+      <td>{% if cat and cat in rules.categories %}<span class="chip c-{{ cat }}">{{ rules.categories[cat].label }}</span>{% else %}<span class="muted">none</span>{% endif %}</td>
+      <td class="small">{{ email.reason or "" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">Nothing waiting. The worker handled everything.</p>
+{% endif %}
+{% endblock %}

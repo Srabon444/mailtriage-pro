@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Rules · MailTriage Pro{% endblock %}
+{% block content %}
+<div class="head"><h1>Rules</h1><p class="muted">From <code>rules.toml</code>, reviewed in git like code.</p></div>
+<div class="grid">
+{% for key, c in rules.categories.items() %}
+  <section class="card">
+    <h2><span class="chip c-{{ key }}">{{ c.label }}</span></h2>
+    <p class="small">{{ c.description }}</p>
+    <p class="small"><strong>Action:</strong> {{ "acknowledge, then a person answers" if c.human else "automatic reply" }}{% if c.document %} with <code>{{ c.document }}</code>{% endif %}</p>
+    <p class="small"><strong>Keywords:</strong> {{ c.keywords|join(", ") }}</p>
+    <p class="small"><strong>Semantic examples:</strong> {{ counts.get(key, 0) }} active</p>
+  </section>
+{% endfor %}
+  <section class="card">
+    <h2>Office hours</h2>
+    <p class="small">{{ rules.org.business_days|join(", ") }}, {{ rules.org.opens }} to {{ rules.org.closes }} ({{ rules.org.timezone }})</p>
+    <p class="small">Outside these hours the worker still answers, and replies that need a person say when one will follow up.</p>
+    <p class="small"><strong>Holidays:</strong> {{ rules.org.holidays|join(", ") }}</p>
+  </section>
+</div>
+{% endblock %}

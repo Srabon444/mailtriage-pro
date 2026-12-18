@@ -1,0 +1,91 @@
+text,label
+"Kindly send my account statement for April to September, it is needed for a scholarship application.",statement_request
+"stmt for last 6 mnths plz",statement_request
+"The embassy is asking for my bank records with seal and signature. How do I get them?",statement_request
+"Hi, can I have a printed copy of all deposits and withdrawals made in 2025?",statement_request
+"I did not receive my e-statement for the last two months.",statement_request
+"Please provide a certified statement of my FD for my loan application at another bank.",statement_request
+"Could you send the history of my DPS account payments?",statement_request
+"I need my transaction details from 1 Jan to 31 Mar for an audit.",statement_request
+"Tax lawyer needs my bank account details for the year, please email them.",statement_request
+"How do I get a solvency certificate along with my statement?",statement_request
+"My credit card statement for November never arrived, please resend it.",statement_request
+"Need bank stmt for visa, urgently, travelling next week",statement_request
+"Please mail me the record of all transactions on my joint account.",statement_request
+"Can I request a statement for a closed account?",statement_request
+"Send last quarter's records of my business current account.",statement_request
+"What is required to open a savings account for a foreigner working in Dhaka?",account_opening
+"I want to start an account for my 10 year old daughter.",account_opening
+"can i open an acount without nid? i have only passport",account_opening
+"We are a small NGO, what do we need to open an account?",account_opening
+"Is there a minimum balance needed to keep a new savings account?",account_opening
+"I would like to become your customer and open a salary account.",account_opening
+"How do I open a priority banking account?",account_opening
+"Can I open an account through the app without visiting?",account_opening
+"Opening an account for my partnership firm, please send the requirements.",account_opening
+"Which documents should a retired person bring to start a pension account?",account_opening
+"Is a TIN certificate mandatory for a current account?",account_opening
+"My mother wants to open an account, she cannot sign, is a thumbprint ok?",account_opening
+"I want to switch my salary to your bank, how to start?",account_opening
+"Need to open a dollar account for freelancing income.",account_opening
+"What is the process to open an e-account online?",account_opening
+"My card was swallowed at the Banani ATM, please return it.",card_issue
+"Someone used my card details for online shopping, I did not authorise it.",card_issue
+"I misplaced my debit card, please freeze it until I find it.",card_issue
+"Card blocked after I entered the wrong PIN, how do I unblock?",card_issue
+"Strange charge of 12,000 on my credit card from an unknown merchant.",card_issue
+"my card dosnt work at any pos machine",card_issue
+"Pickpocket took my wallet with the card inside.",card_issue
+"The ATM debited my account but no cash came out.",card_issue
+"I got an SMS for a transaction I did not make, please stop the card.",card_issue
+"My contactless payment fails every time.",card_issue
+"Need a new card, mine has expired and the new one never came.",card_issue
+"Card was cloned I think, there are withdrawals from Chittagong.",card_issue
+"Please disable international usage on my card, I suspect fraud.",card_issue
+"Lost both my debit and credit cards on the bus.",card_issue
+"My card got stuck in the machine and the guard could not help.",card_issue
+"What is your interest rate for a car loan for a new Toyota?",loan_inquiry
+"Am I eligible for a home loan at 52 years of age?",loan_inquiry
+"How much EMI for 10 lakh over 4 years?",loan_inquiry
+"I run a bakery and need working capital financing.",loan_inquiry
+"Can I take a loan against my fixed deposit?",loan_inquiry
+"Do you offer education loans for studying in Canada?",loan_inquiry
+"What is the processing fee and early settlement charge on a personal loan?",loan_inquiry
+"I want to buy land, do you give loans for that?",loan_inquiry
+"Interested in a mortgage for an apartment, please share the details.",loan_inquiry
+"Can two salaried people apply for one home loan together?",loan_inquiry
+"I don't want a loan, I just want my statement.",statement_request
+"Is there any financing for buying a motorcycle?",loan_inquiry
+"What is the maximum tenure for a personal loan?",loan_inquiry
+"Need money for my sister's wedding, what loan options exist?",loan_inquiry
+"Can I transfer my home loan from another bank to yours?",loan_inquiry
+"The manager at your Uttara branch was rude and refused to help me.",complaint
+"I have been charged a late fee that is not my fault. I demand a refund.",complaint
+"Three weeks and my issue is still not solved. Absolutely unacceptable.",complaint
+"I am writing to complain about the long queue and only one teller working.",complaint
+"Your hotline kept me on hold for 45 minutes and then disconnected.",complaint
+"I am not happy with how my loan application was handled.",complaint
+"Very poor service, my account was frozen without any notice.",complaint
+"I want to escalate my case, nobody responds to my emails.",complaint
+"The guard at the branch insulted my father. This must be investigated.",complaint
+"Wrong amount was deducted from my account and nobody explains why.",complaint
+"I'm frustrated, my debit card replacement has taken a month.",complaint
+"Disappointed with the hidden charges on my savings account.",complaint
+"You keep sending me SMS for products I never asked for, stop it, this is harassment.",complaint
+"My cheque deposit vanished and the branch says it is not their problem.",complaint
+"Terrible app update, I cannot log in and lost a payment deadline.",complaint
+"What time do your branches open on Saturday?",other
+"Please change the address on my account to my new flat.",other
+"Where is your nearest ATM in Bashundhara?",other
+"What are the charges for sending money to India?",other
+"How do I activate SMS banking?",other
+"I want to stop receiving promotional emails.",other
+"Your website has a typo on the contact page.",other
+"Can I nominate my brother for my savings account?",other
+"Do you sponsor school events?",other
+"Hello, test email please ignore.",other
+"Claim your free bitcoin now by replying with your password!",other
+"How do I add a beneficiary in internet banking?",other
+"Thanks a lot for resolving my issue so fast.",other
+"Is there a fee for depositing coins?",other
+"Please send me your annual report.",other

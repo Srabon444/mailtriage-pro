@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Examples · MailTriage Pro{% endblock %}
+{% block content %}
+<div class="head"><h1>Semantic examples</h1><p class="muted">Seeds from rules.toml plus emails reviewers taught. The worker rebuilds its index when this list changes.</p></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Category</th><th>Text</th><th>Source</th><th>Active</th></tr></thead>
+  <tbody>
+  {% for e in examples %}
+  <tr class="{{ '' if e.active else 'off' }}">
+    <td><span class="chip c-{{ e.category }}">{{ rules.categories[e.category].label if e.category in rules.categories else e.category }}</span></td>
+    <td class="small">{{ e.text }}{% if e.email_id %} <a href="/emails/{{ e.email_id }}">{{ reference(e.email_id) }}</a>{% endif %}</td>
+    <td class="small nowrap">{{ e.source }} · {{ e.created_by }}</td>
+    <td>{% if e.category in rules.human_keys %}<span class="small">Always on</span>{% else %}<form method="post" action="/examples/{{ e.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary small" type="submit">{{ "Turn off" if e.active else "Turn on" }}</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MailTriage Pro: System Design</title>
+<meta name="description" content="Architecture, decision flow, database design and evaluation of MailTriage Pro, a two-layer email triage system for a bank support inbox.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f6f6fb;--surface:#fff;--ink:#0e0d29;--muted:#5b5a77;--line:#e2e1f0;--brand:#4f46e5;--soft:#eeedfd;--code:#f0f0f8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0d29;--surface:#17163a;--ink:#e8e7fb;--muted:#a3a2c6;--line:#2a2958;--brand:#818cf8;--soft:#1f1d4a;--code:#1b1a42;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 16px 4rem}
+main{max-width:980px;margin:0 auto}
+header{max-width:980px;margin:0 auto;padding:2.2rem 0 1rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
+header img{height:44px}
+.logo-dark{display:none}
+@media (prefers-color-scheme:dark){.logo-light{display:none}.logo-dark{display:inline}}
+nav a{margin-left:1rem;color:var(--muted);text-decoration:none;font-weight:500}
+nav a:hover{color:var(--brand)}
+h1{font-size:2.1rem;line-height:1.2;margin:1.5rem 0 .5rem}
+h2{font-size:1.45rem;margin:3rem 0 .8rem;padding-top:.5rem;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+p,li{color:var(--ink)}
+.lead{font-size:1.12rem;color:var(--muted);max-width:760px}
+a{color:var(--brand)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.4rem;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem}
+.tile b{display:block;font-size:1.6rem;line-height:1.2}
+.tile span{color:var(--muted);font-size:.92rem}
+video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000;display:block}
+table{border-collapse:collapse;width:100%;font-size:.95rem;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:.55rem .75rem;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+code{font:500 .88em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:.1em .35em;border-radius:5px}
+.mermaid{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem;overflow-x:auto;text-align:center}
+ol.flow li{margin:.35rem 0}
+.note{color:var(--muted);font-size:.92rem}
+footer{max-width:980px;margin:3rem auto 0;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:1rem}
+</style>
+</head>
+<body>
+<header>
+  <a href="#top" aria-label="MailTriage Pro"><img class="logo-light" src="logo-light.svg" alt="MailTriage Pro"><img class="logo-dark" src="logo-dark.svg" alt=""></a>
+  <nav><a href="#walkthrough">Walkthrough</a><a href="#architecture">Architecture</a><a href="#database">Database</a><a href="#evaluation">Evaluation</a><a href="https://github.com/Srabon444/mailtriage-pro">GitHub</a></nav>
+</header>
+<main id="top">
+<h1>System design</h1>
+<p class="lead">MailTriage Pro reads a bank's support inbox and answers routine emails by itself. Two independent layers
+vote on every email: a keyword layer and a semantic similarity layer built on <code>all-mpnet-base-v2</code>. When they
+agree, the right reply and document go out. When they do not, a small local LLM may choose between their candidates,
+or a person decides. Anything that looks like a complaint goes to a person.</p>
+
+<div class="grid">
+  <div class="tile"><b>2 + 1</b><span>keyword and semantic layers, local LLM only as a tie-break</span></div>
+  <div class="tile"><b>24/7</b><span>runs nights and holidays; replies say when a person will follow up</span></div>
+  <div class="tile"><b>~60 ms</b><span>per email for both layers on a laptop CPU; the optional LLM runs only on disagreement</span></div>
+  <div class="tile"><b>1 file</b><span>categories, keywords, examples, templates and documents in <code>rules.toml</code></span></div>
+</div>
+
+<h2 id="walkthrough">Walkthrough</h2>
+<video controls preload="metadata" poster="media/walkthrough-poster.png" src="media/walkthrough.mp4"></video>
+<p class="note">Fourteen demo emails go through a real mail server: clear requests, a typo, a complaint, a Bangla subject,
+spam with a prompt injection, a bounce, a newsletter and HTML with hidden keyword stuffing.</p>
+
+<h2 id="architecture">Architecture</h2>
+<pre class="mermaid">
+flowchart LR
+  C([Customer]) -->|email| M[(Mailbox<br>IMAP / SMTP)]
+  M -->|"IMAP, UID + UIDVALIDITY"| W[Worker]
+  W --> G{Loop guards<br>and sender checks}
+  G -->|bounce, list, auto reply| S[Skip]
+  G --> K[Keyword layer]
+  G --> E[Semantic layer<br>all-mpnet-base-v2]
+  K --> F{Fusion}
+  E --> F
+  F -.->|layers disagree| L[Local LLM<br>Ollama / vLLM]
+  L -.-> F
+  F -->|confident| R[Reply + PDF] -->|SMTP| C
+  F -->|unsure or complaint| Q[Review queue]
+  W <--> D[(SQLite<br>WAL)]
+  U[Web app<br>FastAPI] <--> D
+  P([Reviewer]) --> U
+  U -->|reply, teach| D
+</pre>
+
+<h3>Components</h3>
+<table>
+<tr><th>Part</th><th>What it does</th></tr>
+<tr><td>Worker</td><td>Polls IMAP every few seconds, stores each email once (unique Message-ID), classifies it, sends the reply over SMTP. One instance at a time (file lock), backoff on mail server errors, heartbeat for the health check.</td></tr>
+<tr><td>Keyword layer</td><td>Escaped phrases matched on word boundaries. A phrase inside a longer matched phrase is not counted twice. Microseconds per email, fully explainable.</td></tr>
+<tr><td>Semantic layer</td><td>Embeds the email and compares it with labelled examples per category (best cosine). Reports the margin to the next category and the three nearest examples, so a reviewer sees why.</td></tr>
+<tr><td>LLM tie-break</td><td>Optional. Runs only when the layers disagree, may only pick one of their candidates or "none", through a JSON schema. The email is passed as untrusted data.</td></tr>
+<tr><td>Web app</td><td>Server-rendered FastAPI + Jinja: inbox, review queue, decision evidence, resolve, dismiss, examples, rules, evaluation and stats. Never loads the model.</td></tr>
+<tr><td>Rules</td><td><code>rules.toml</code>: organisation hours and holidays, categories with keywords, examples, reply template and document, plus out-of-scope examples.</td></tr>
+</table>
+
+<h3>Decision flow</h3>
+<ol class="flow">
+  <li><b>Guards.</b> Skip bounces, mailing lists, auto replies and no-reply senders. Hold mail that fails sender authentication, has a Reply-To on another domain, or answers one of our own replies.</li>
+  <li><b>Human veto.</b> A complaint keyword, or complaint close to the top of the semantic ranking, sends the email to a person with an acknowledgement.</li>
+  <li><b>Both agree.</b> Reply automatically.</li>
+  <li><b>One layer alone.</b> Keyword alone needs enough hits and no ambiguous semantic result; semantic alone needs a stricter score and no keyword hit at all.</li>
+  <li><b>Disagree.</b> Ask the LLM to choose between the two candidates, otherwise queue for review.</li>
+  <li><b>Throttle.</b> One automatic reply per sender per day and an hourly cap, so loops and floods stay small.</li>
+</ol>
+
+<h3>Reliability</h3>
+<table>
+<tr><th>Risk</th><th>Guard</th></tr>
+<tr><td>Crash while sending</td><td>The reply row is written as <code>pending</code> before SMTP. After a restart it becomes <code>unknown</code> and goes to review; it is never sent twice.</td></tr>
+<tr><td>Two clicks on one email</td><td>Status changes are compare-and-swap updates inside <code>BEGIN IMMEDIATE</code> transactions.</td></tr>
+<tr><td>Mailbox rebuilt</td><td>UIDVALIDITY is stored; a change resets the cursor and Message-ID dedup stops repeats.</td></tr>
+<tr><td>Poison email</td><td>Three failed attempts move it to review with the error.</td></tr>
+<tr><td>Personal data</td><td>Card and account numbers become <code>**** 1234</code>, OTP, PIN and CVV codes become <code>***</code> before storage; Bangla digits are normalised first. Old mail is purged after a retention period.</td></tr>
+<tr><td>Web attacks</td><td>Session login with PBKDF2 hashes and throttling, CSRF tokens, strict CSP without inline code, escaped highlighting.</td></tr>
+</table>
+
+<h2 id="database">Database design</h2>
+<p>SQLite in WAL mode with foreign keys on. One worker writes; the web app reads and records reviewer decisions.</p>
+<pre class="mermaid">
+erDiagram
+  emails ||--o{ votes : "has"
+  emails ||--o{ replies : "gets"
+  emails |o--o{ examples : "teaches"
+  emails {
+    int id PK
+    text message_id UK
+    int uidvalidity
+    int imap_uid
+    text from_addr
+    text subject
+    text body "masked"
+    text received_at "UTC"
+    text status "new, replying, auto_replied, needs_review, resolved, dismissed, skipped, error"
+    text predicted
+    text category
+    text path "both, keyword, semantic, llm, conflict, none"
+    int human
+    text reason
+    int attempts
+  }
+  votes {
+    int email_id PK,FK
+    text layer PK "keyword, semantic, llm"
+    text category
+    real score
+    real ms
+    text detail "JSON evidence"
+  }
+  replies {
+    int id PK
+    int email_id FK
+    text kind "ack, answer"
+    text status "pending, sent, unknown, failed"
+    text to_addr
+    text document
+    text sent_message_id UK
+    text sent_by
+  }
+  examples {
+    int id PK
+    text category
+    text text
+    text source "seed, review"
+    int active
+    int email_id FK
+  }
+  users {
+    int id PK
+    text name UK
+    text password_hash
+  }
+  mailbox_state {
+    int id PK "always 1"
+    int uidvalidity
+    int last_uid
+    text last_poll
+    text last_error
+  }
+  eval_runs {
+    int id PK
+    text model
+    text thresholds "JSON"
+    text metrics "JSON"
+  }
+</pre>
+<table>
+<tr><th>Table</th><th>Notes</th></tr>
+<tr><td><code>emails</code></td><td>One row per message (unique Message-ID). <code>predicted</code> is the machine's guess; <code>category</code> is the final answer, set when a reply goes out.</td></tr>
+<tr><td><code>votes</code></td><td>Each layer's vote with its evidence, so every decision can be explained later.</td></tr>
+<tr><td><code>replies</code></td><td>At most one acknowledgement and one answer per email (unique pair), with the send state.</td></tr>
+<tr><td><code>examples</code></td><td>Seeds from <code>rules.toml</code> plus reviewer corrections. The worker rebuilds its index when this set changes.</td></tr>
+<tr><td><code>mailbox_state</code></td><td>IMAP cursor and worker heartbeat for <code>/healthz</code>.</td></tr>
+<tr><td><code>eval_runs</code></td><td>Results of <code>python -m mailtriage.evaluate</code>, shown on the Evaluation page.</td></tr>
+</table>
+
+<h2 id="evaluation">Evaluation</h2>
+<p>Thresholds are tuned on a development set (118 emails) to answer as many emails as possible while the 95% lower bound
+of precision stays at or above 90% and every complaint reaches a person. Results below are on a separate test set of 90
+emails; test emails that are near copies of a seed example are dropped.</p>
+<table>
+<tr><th>Strategy</th><th>Auto-reply precision (95% CI)</th><th>Coverage</th><th>Wrong auto replies</th><th>Complaints to a person</th></tr>
+<tr><td>Keyword only</td><td>95.8% (80–99%)</td><td>26.7%</td><td>1</td><td>15 / 15</td></tr>
+<tr><td>Semantic only</td><td>88.5% (77–95%)</td><td>57.8%</td><td>6</td><td>12 / 15</td></tr>
+<tr><td><b>Fused (keyword + semantic)</b></td><td><b>90.4% (79–96%)</b></td><td><b>57.8%</b></td><td>5</td><td>14 / 15</td></tr>
+<tr><td>Fused + LLM tie-break</td><td>88.7% (78–94%)</td><td>68.9%</td><td>7</td><td>14 / 15</td></tr>
+</table>
+<p>Keyword rules alone are precise but answer only a quarter of the mail. Embeddings alone answer more but let three
+complaints through. Fusion keeps the precision, more than doubles keyword coverage and catches two more complaints than
+embeddings alone. The LLM, asked for 13% of emails, adds eleven points of coverage but two more wrong replies, so it
+is off by default; a larger model on a GPU is the upgrade path. On a laptop CPU the keyword layer takes 0.1 ms, the
+semantic layer about 60 ms and one LLM call 10 to 30 s, depending on load.</p>
+<p><b>Where it still fails:</b> one complaint with no complaint words ("Wrong amount was deducted from my account and
+nobody explains why") got a statement reply, and four out-of-scope questions (an annual report, a coin deposit fee, a
+beneficiary, a nominee) were answered as the nearest category. More out-of-scope examples and reviewer corrections
+are the fix; both are data, not code.</p>
+<p class="note">All emails are synthetic, written for a fictional bank. The numbers show the method, not a production result.</p>
+
+<h2>Stack</h2>
+<p>Python 3.12 · sentence-transformers (<code>all-mpnet-base-v2</code>) · FastAPI · Jinja2 · SQLite · Ollama or vLLM (OpenAI-compatible API) · Docker Compose · GreenMail for local mail · pytest · GitHub Actions</p>
+</main>
+<footer>© 2026 Md Ashraful Islam · <a href="https://github.com/Srabon444/mailtriage-pro/blob/dev/LICENSE">MIT License</a></footer>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "neutral" });
+</script>
+</body>
+</html>

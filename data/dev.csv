@@ -1,0 +1,119 @@
+text,label
+"Could you email me the statement of my salary account for October and November?",statement_request
+"I require last year's transaction records for my income tax filing.",statement_request
+"pls send e-statement for my savings acc, thx",statement_request
+"The visa office wants a bank solvency letter and statement, how do I request them?",statement_request
+"I need proof of my account activity for the past 3 months for a rental application.",statement_request
+"Where can I download my monthly statement? The app shows nothing.",statement_request
+"Kindly share my account history since March, I am reconciling my business books.",statement_request
+"My accountant needs a full statement for FY 2025-26.",statement_request
+"Need bank records for the immigration file, six months please",statement_request
+"Send me the transaction list for my fixed deposit account.",statement_request
+"What do I need to bring to open a savings account for my son who is 15?",account_opening
+"I am a freelancer and want an account to receive payments from abroad, how do I start?",account_opening
+"Can NRBs open an account from outside the country?",account_opening
+"Planning to open a current account for my new company, what is the process?",account_opening
+"Is there any account with zero balance requirement for students?",account_opening
+"I would like to start banking with you, what are the steps?",account_opening
+"Do I need an introducer to open an account?",account_opening
+"what docs r needed for new acc opening",account_opening
+"Can my wife and I open a joint savings account online?",account_opening
+"How long does it take to activate a newly opened account?",account_opening
+"My debit card was taken by the ATM at Gulshan, what now?",card_issue
+"someone withdrew money with my card and i still have the card!!",card_issue
+"Please block my credit card, I think my wallet was pickpocketed.",card_issue
+"My card keeps getting declined online even though I have balance.",card_issue
+"I see two transactions in Singapore that I never made on my card.",card_issue
+"Lost my visa debit card at the airport, need it stopped right away",card_issue
+"The ATM did not give me cash but my account was debited.",card_issue
+"My card PIN is blocked after three wrong tries.",card_issue
+"Card stolen yesterday night, please help",card_issue
+"I need a replacement for my damaged card, the chip does not work.",card_issue
+"What is the rate for a personal loan of 5 lakh?",loan_inquiry
+"Can I get a car loan if I am self employed?",loan_inquiry
+"How much can I borrow for a flat in Mirpur with my salary?",loan_inquiry
+"Is there any loan for SMEs to buy machinery?",loan_inquiry
+"I want to know the EMI for a 3 year personal loan.",loan_inquiry
+"Do you finance used cars?",loan_inquiry
+"What documents do I need for a home loan application?",loan_inquiry
+"Can I prepay my loan early without a penalty?",loan_inquiry
+"Is there financing available for solar panels on my house?",loan_inquiry
+"I want a top up on my existing home loan.",loan_inquiry
+"Your branch staff ignored me for an hour, this is shameful.",complaint
+"I have called five times about a wrong fee and nobody fixed it. I am fed up.",complaint
+"I want to report the behaviour of your teller at Dhanmondi branch.",complaint
+"You deducted annual fees twice. Fix it now or I will close my account.",complaint
+"I am extremely unhappy, my cheque was dishonoured by your mistake.",complaint
+"Worst experience ever with your call centre.",complaint
+"This is my third complaint about the same issue. Escalate it.",complaint
+"Why is my refund still not processed after a month? Ridiculous.",complaint
+"I was promised a callback two weeks ago and nobody called.",complaint
+"Your app has been down for days and I cannot pay my bills. Terrible.",complaint
+"Do you have a branch open on Friday?",other
+"What is your SWIFT code?",other
+"Please update my mobile number in your records.",other
+"Can you tell me the exchange rate for USD today?",other
+"I want to unsubscribe from your marketing SMS.",other
+"Congratulations you won an iPhone, click the link to claim",other
+"Is the bank closed on 16 December?",other
+"How do I reset my internet banking password?",other
+"I would like to apply for a job at your bank.",other
+"Thank you for your quick help yesterday!",other
+"Kindly forward my bank records from July onward to my email.",statement_request
+"The court needs a copy of my account activity, how do I request it?",statement_request
+"Can you resend the PDF of last month's transactions? I deleted it.",statement_request
+"My landlord wants proof of my savings balance, please help.",statement_request
+"i need all my deposits list for 2024 asap",statement_request
+"Please issue a balance certificate and transactions for my student visa.",statement_request
+"Hello, do you provide yearly summaries of interest earned for tax?",statement_request
+"Where is my quarterly account summary? It did not arrive.",statement_request
+"Hi, my family wants to bank with you, what do we need to bring?",account_opening
+"Starting a garments business, which account type suits us and what papers?",account_opening
+"How old must a child be to have their own savings account?",account_opening
+"Can a person without a utility bill still open an account?",account_opening
+"want to open acc for my grandma, she is 80",account_opening
+"Our school wants to open an institutional account.",account_opening
+"Can I become a customer if I live abroad most of the year?",account_opening
+"What is needed to set up a payroll account for my 20 staff?",account_opening
+"My PIN does not work any more at the ATM.",card_issue
+"Found a charge from Netflix I never subscribed to on my card.",card_issue
+"Card got bent and stopped working, need a new one.",card_issue
+"Please cancel my card, my bag was snatched.",card_issue
+"atm ate my card!!! help",card_issue
+"There is a payment on my card from another country, I am in Dhaka.",card_issue
+"My virtual card was charged twice by an online shop I don't know.",card_issue
+"Tap to pay not working since yesterday",card_issue
+"Planning to buy an apartment next year, what financing can I expect?",loan_inquiry
+"How do you calculate interest on a reducing balance loan?",loan_inquiry
+"I am a doctor, do you have special loans for professionals?",loan_inquiry
+"what is max amount for personal financing on 80k salary",loan_inquiry
+"Can my father be a co-borrower for my house purchase?",loan_inquiry
+"Is there a grace period on business financing?",loan_inquiry
+"I need funds to expand my shop, what can you offer?",loan_inquiry
+"Do you finance electric vehicles at a lower rate?",loan_inquiry
+"I am upset that nobody at the branch could answer a simple question.",complaint
+"Your officer promised to call and never did. Not acceptable.",complaint
+"I had to visit the branch four times for one signature. Absurd.",complaint
+"The charges on my account were never explained to me. I want answers.",complaint
+"My elderly mother was made to wait standing for two hours.",complaint
+"The service quality has dropped badly, I am thinking of leaving.",complaint
+"Money was cut from my account for an SMS service I never wanted. Return it.",complaint
+"Nobody replied to my last three emails. Shameful.",complaint
+"What is the cut-off time for same day transfers?",other
+"Can you send someone to my office to collect documents?",other
+"I want to give feedback that the new branch looks great.",other
+"How do I enable two factor authentication in the app?",other
+"Please tell me the fees for a pay order.",other
+"Is there parking at your Gulshan branch?",other
+"How do I report a phishing SMS pretending to be you?",other
+"Can I deposit cash in another person's account?",other
+"Do you offer internships for students?",other
+"Please confirm you received my previous email.",other
+"Your new advertisement is very nice.",other
+"What documents are needed to change my signature?",other
+"I need the branch code for Mirpur 10.",other
+"URGENT: verify your account now at this link",other
+"Do you support Apple Pay?",other
+"How can I close my DPS early?",other
+"Is my money insured?",other
+"Can I get my salary certificate stamped at the branch?",other

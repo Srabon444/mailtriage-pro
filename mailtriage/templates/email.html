@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ reference(email.id) }} · MailTriage Pro{% endblock %}
+{% macro label(key) %}{{ rules.categories[key].label if key in rules.categories else (key or "none") }}{% endmacro %}
+{% block content %}
+{% set kw = votes.get("keyword") %}{% set sem = votes.get("semantic") %}{% set llm = votes.get("llm") %}
+<div class="head">
+  <div>
+    <p class="muted small"><a href="/inbox">Inbox</a> / {{ reference(email.id) }}</p>
+    <h1>{{ email.subject or "(no subject)" }}</h1>
+    <p class="muted">{{ email.from_name }} &lt;{{ email.from_addr }}&gt; · {{ email.received_at[:16].replace('T', ' ') }} UTC</p>
+  </div>
+  <span class="status s-{{ email.status }} big">{{ STATUS_LABELS[email.status] }}</span>
+</div>
+{% if email.reason %}<p class="note">{{ email.reason }}</p>{% endif %}
+{% if email.error %}<p class="error">{{ email.error }}</p>{% endif %}
+
+<section class="chain" aria-label="How the decision was made">
+  <div class="step">
+    <h3>1 · Keyword layer</h3>
+    {% if kw %}
+      <p class="vote">{{ label(kw.category) }}</p>
+      <p class="small muted">{{ kw.score|int }} phrase{{ "" if kw.score|int == 1 else "s" }} in the winning category{% if kw.ms is not none %} · {{ "%.1f"|format(kw.ms) }} ms{% endif %}</p>
+      {% for cat, phrases in kw.detail.candidates.items() %}<p class="small"><span class="chip c-{{ cat }}">{{ label(cat) }}</span> {{ phrases|join(", ") }}</p>{% endfor %}
+    {% else %}<p class="muted">not run</p>{% endif %}
+  </div>
+  <div class="step">
+    <h3>2 · Semantic layer</h3>
+    {% if sem %}
+      <p class="vote">{{ label(sem.category) }} <span class="muted">{{ "%.2f"|format(sem.score or 0) }}</span></p>
+      <p class="small muted">margin {{ "%.2f"|format(sem.detail.margin) }} to the next category{% if sem.ms is not none %} · {{ "%.0f"|format(sem.ms) }} ms{% endif %}</p>
+      <ul class="neighbours">
+      {% for n in sem.detail.neighbours %}
+        <li><meter min="0" max="1" value="{{ n.score }}"></meter> <span class="small">{{ "%.2f"|format(n.score) }}</span> <span class="chip c-{{ n.category }}">{{ label(n.category) }}</span><div class="small muted">“{{ n.text }}”</div></li>
+      {% endfor %}
+      </ul>
+    {% else %}<p class="muted">not run</p>{% endif %}
+  </div>
+  <div class="step">
+    <h3>3 · LLM tie-break</h3>
+    {% if llm %}
+      <p class="vote">{{ label(llm.category) }}</p>
+      {% if llm.detail.error %}<p class="small error">{{ llm.detail.error }}</p>{% endif %}
+      <p class="small muted">{{ "%.0f"|format(llm.ms or 0) }} ms, picks only between the two layers' candidates</p>
+    {% else %}<p class="muted small">Not needed. It runs only when the layers disagree or are unsure.</p>{% endif %}
+  </div>
+  <div class="step decision">
+    <h3>Decision</h3>
+    <p class="vote">{{ label(email.category or email.predicted) }}</p>
+    <p class="small">{{ PATH_LABELS.get(email.path, "not classified yet") }}{% if email.human %} · always reviewed by a person{% endif %}</p>
+    {% if email.reviewed_by %}<p class="small muted">reviewed by {{ email.reviewed_by }}</p>{% endif %}
+  </div>
+</section>
+
+<div class="split">
+  <section class="card">
+    <h2>Message <span class="muted small">card numbers and codes masked before storage</span></h2>
+    <div class="body">{{ email.body|highlight(matched) }}</div>
+  </section>
+  <section>
+    {% if email.status == "needs_review" %}
+    <div class="card act">
+      <h2>Resolve</h2>
+      <form method="post" action="/emails/{{ email.id }}/resolve">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Reply as
+          <select name="category" required>
+            <option value="">Choose a reply</option>
+            {% for key, c in rules.categories.items() if not c.human %}<option value="{{ key }}" {% if key == email.predicted %}selected{% endif %}>{{ c.label }}{% if c.document %} + {{ c.document }}{% endif %}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" name="learn" value="1" checked> Teach the semantic layer with this email</label>
+        <button type="submit">Send reply</button>
+      </form>
+      <div class="row">
+        <form method="post" action="/emails/{{ email.id }}/close"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary" type="submit">Close, no reply</button></form>
+        <form method="post" action="/emails/{{ email.id }}/dismiss"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary" type="submit">Dismiss as spam</button></form>
+      </div>
+    </div>
+    {% endif %}
+    {% if learned %}<p class="note small">This email is now a training example.</p>{% endif %}
+    {% for r in replies %}
+    <div class="card reply">
+      <h2>{{ "Acknowledgement" if r.kind == "ack" else "Reply" }} <span class="status s-{{ 'auto_replied' if r.status == 'sent' else 'needs_review' }}">{{ r.status }}</span></h2>
+      <p class="small muted">{{ r.subject }} · by {{ r.sent_by }}{% if r.sent_at %} · {{ r.sent_at[:16].replace('T', ' ') }}{% endif %}</p>
+      {% if r.document %}<p class="small">📎 {{ r.document }}</p>{% endif %}
+      <pre>{{ r.body }}</pre>
+    </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
