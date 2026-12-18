@@ -1,0 +1,14 @@
+.venv
+.git
+**/__pycache__
+*.db*
+site
+screenshots
+tests
+.pytest_cache
+.ruff_cache
+.env
+*.lock
+.walkthrough-raw
+PLAN.md
+scripts

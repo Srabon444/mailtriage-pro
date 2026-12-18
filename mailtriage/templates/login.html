@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in · MailTriage Pro{% endblock %}
+{% block content %}
+<section class="login card">
+  <img class="logo logo-light" src="/static/logo-light.svg" alt="MailTriage Pro">
+  <img class="logo logo-dark" src="/static/logo-dark.svg" alt="">
+  <p class="muted">Two-layer email triage. Sign in to review.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>User name <input name="username" autocomplete="username" required maxlength="40" autofocus></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+    <button type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

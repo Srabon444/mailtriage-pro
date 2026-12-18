@@ -1,0 +1,9 @@
+{% set cat = email.category or email.predicted %}
+<tr>
+  <td class="nowrap"><a href="/emails/{{ email.id }}">{{ reference(email.id) }}</a></td>
+  <td><a href="/emails/{{ email.id }}" class="subject">{{ email.subject or "(no subject)" }}</a><div class="muted small">{{ email.from_name or email.from_addr }} · {{ email.from_addr }}</div></td>
+  <td>{% if cat %}<span class="chip c-{{ cat }}">{{ rules.categories[cat].label if cat in rules.categories else cat }}</span>{% else %}<span class="muted">none</span>{% endif %}{% if email.human %} <span class="chip human">person</span>{% endif %}</td>
+  <td class="small">{{ PATH_LABELS.get(email.path, "") }}</td>
+  <td><span class="status s-{{ email.status }}">{{ STATUS_LABELS[email.status] }}</span></td>
+  <td class="nowrap small muted">{{ email.received_at[:16].replace('T', ' ') }}</td>
+</tr>

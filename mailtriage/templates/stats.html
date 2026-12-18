@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Stats · MailTriage Pro{% endblock %}
+{% block content %}
+<div class="head"><h1>Stats</h1>
+<p class="muted">Worker last polled {{ (state.last_poll or "never")[:19].replace('T', ' ') }}{% if state.last_error %} · last error: {{ state.last_error }}{% endif %}</p></div>
+<div class="tiles">
+  <div class="tile"><span class="n">{{ by_status.values()|sum }}</span><span>emails received</span></div>
+  <div class="tile"><span class="n">{{ auto }}</span><span>answered automatically</span></div>
+  <div class="tile"><span class="n">{{ "%.0f"|format(auto / classified * 100 if classified else 0) }}%</span><span>auto-handled rate</span></div>
+  <div class="tile"><span class="n">{{ "%.1f"|format(hours_saved) }} h</span><span>estimated time saved ({{ minutes_per_email|int }} min per email)</span></div>
+</div>
+<div class="grid">
+  <section class="card"><h2>By status</h2>
+    {% set total = by_status.values()|sum or 1 %}
+    {% for key, label in STATUS_LABELS.items() if by_status.get(key) %}<p class="bar"><span>{{ label }}</span><meter min="0" max="{{ total }}" value="{{ by_status[key] }}"></meter><b>{{ by_status[key] }}</b></p>{% endfor %}
+  </section>
+  <section class="card"><h2>Decided by</h2>
+    {% set total = by_path.values()|sum or 1 %}
+    {% for key, label in PATH_LABELS.items() if by_path.get(key) %}<p class="bar"><span>{{ label }}</span><meter min="0" max="{{ total }}" value="{{ by_path[key] }}"></meter><b>{{ by_path[key] }}</b></p>{% endfor %}
+  </section>
+  <section class="card"><h2>By category</h2>
+    {% set total = by_category.values()|sum or 1 %}
+    {% for key, c in rules.categories.items() if by_category.get(key) %}<p class="bar"><span>{{ c.label }}</span><meter min="0" max="{{ total }}" value="{{ by_category[key] }}"></meter><b>{{ by_category[key] }}</b></p>{% endfor %}
+  </section>
+  <section class="card"><h2>Replies sent per day</h2>
+    {% set top = per_day|map(attribute='n')|max if per_day else 1 %}
+    {% for d in per_day %}<p class="bar"><span>{{ d.day }}</span><meter min="0" max="{{ top }}" value="{{ d.n }}"></meter><b>{{ d.n }}</b></p>{% else %}<p class="muted small">No replies yet.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

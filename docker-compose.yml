@@ -1,0 +1,59 @@
+x-app: &app
+  build: .
+  image: mailtriage-pro
+  env_file: .env
+  environment:
+    IMAP_HOST: mail
+    SMTP_HOST: mail
+    LLM_URL: ${LLM_URL-}
+  volumes:
+    - data:/data
+  depends_on:
+    - mail
+
+services:
+  mail:
+    image: greenmail/standalone:2.1.3
+    environment:
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0
+        -Dgreenmail.users=support:support-pass@demo.bank -Dgreenmail.users.login=email
+    ports:
+      - "3025:3025"
+      - "3143:3143"
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "mailtriage.worker"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-m", "mailtriage.worker", "--check"]
+      interval: 60s
+      start_period: 120s
+
+  web:
+    <<: *app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+
+  ollama:
+    image: ollama/ollama:0.12.6
+    profiles: [llm]
+    environment:
+      OLLAMA_KEEP_ALIVE: "-1"
+    volumes:
+      - ollama:/root/.ollama
+
+  ollama-pull:
+    image: ollama/ollama:0.12.6
+    profiles: [llm]
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["sh", "-c", "sleep 5 && ollama pull qwen2.5:1.5b"]
+    depends_on:
+      - ollama
+
+volumes:
+  data:
+  ollama:

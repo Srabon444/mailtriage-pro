@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Evaluation · MailTriage Pro{% endblock %}
+{% block content %}
+<div class="head"><h1>Evaluation</h1>
+{% if run %}<p class="muted">Held-out test set, {{ metrics.n }} synthetic emails, seeds only, run {{ run.created_at[:16].replace('T', ' ') }} UTC with {{ run.model }}.</p>{% endif %}</div>
+{% if not run %}
+<p class="empty">No run yet. <code>python -m mailtriage.evaluate</code> stores one here.</p>
+{% else %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Strategy</th><th>Auto-reply precision</th><th>95% CI</th><th>Coverage</th><th>Wrong auto replies</th><th>Complaints caught</th></tr></thead>
+  <tbody>
+  {% for name, m in metrics.strategies.items() %}
+  <tr{% if name.startswith('Fused') %} class="best"{% endif %}>
+    <td>{{ name }}</td>
+    <td>{{ "%.1f"|format(m.precision * 100) }}%</td>
+    <td class="small muted">{{ "%.1f"|format(m.ci[0] * 100) }} to {{ "%.1f"|format(m.ci[1] * 100) }}</td>
+    <td><meter min="0" max="1" value="{{ m.coverage }}"></meter> {{ "%.1f"|format(m.coverage * 100) }}%</td>
+    <td>{{ m.wrong }}</td>
+    <td>{{ m.human_caught }} / {{ metrics.human_total }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="small muted">Precision counts only emails answered automatically. Coverage is the share answered without a person. Complaints must always reach a person.</p>
+
+<div class="split">
+<section class="card">
+  <h2>Confusion matrix, fused best guess</h2>
+  <div class="table-wrap"><table class="matrix">
+    <thead><tr><th>true ↓ / predicted →</th>{% for c in metrics.labels %}<th class="small">{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in metrics.labels %}<tr><th class="small">{{ row }}</th>{% for col in metrics.labels %}{% set n = metrics.confusion[row][col] %}<td class="{{ 'diag' if row == col and n else ('miss' if n else '') }}">{{ n or "" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>Latency per email (CPU)</h2>
+  <table><thead><tr><th>Layer</th><th>p50</th><th>p95</th></tr></thead><tbody>
+  {% for layer, l in metrics.latency.items() %}<tr><td>{{ layer }}</td><td>{{ "%.1f"|format(l.p50) }} ms</td><td>{{ "%.1f"|format(l.p95) }} ms</td></tr>{% endfor %}
+  </tbody></table>
+  <h2>Thresholds (tuned on dev)</h2>
+  <p class="small">{% for k, v in thresholds.items() %}<code>{{ k }}={{ v }}</code> {% endfor %}</p>
+  {% if metrics.excluded %}<p class="small muted">{{ metrics.excluded }} test emails dropped for being near copies of a seed example.</p>{% endif %}
+</section>
+</div>
+{% endif %}
+{% endblock %}

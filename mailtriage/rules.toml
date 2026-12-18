@@ -1,0 +1,196 @@
+[org]
+name = "Demo Bank"
+timezone = "Asia/Dhaka"
+business_days = ["sun", "mon", "tue", "wed", "thu"]
+opens = "10:00"
+closes = "17:00"
+holidays = [
+  "2026-12-16", "2026-12-25",
+  "2027-02-21", "2027-03-17", "2027-03-26", "2027-04-14", "2027-05-01", "2027-08-15", "2027-12-16", "2027-12-25",
+]
+
+[out_of_scope]
+examples = [
+  "Please give me the routing number of the Motijheel branch.",
+  "I forgot my internet banking password.",
+  "I am applying for a job at your bank, who should I contact?",
+  "What is today's dollar exchange rate?",
+  "How do I set up a standing instruction to pay my rent?",
+  "I have a general question, can someone call me?",
+  "What is the SWIFT code for international transfers?",
+  "Can I get a locker at the Gulshan branch?",
+  "How do I register for the mobile app?",
+  "Do you have Islamic banking products?",
+  "What is the profit rate on a fixed deposit?",
+  "Please send me details of your credit card rewards program.",
+  "Can I pay my electricity bill through your app?",
+  "Who is the manager of the Uttara branch?",
+  "You have been selected for a cash reward, reply now to receive it.",
+]
+
+[categories.statement_request]
+label = "Statement request"
+description = "Customer wants an account statement, e-statement or transaction history."
+action = "reply"
+document = "statement-request-form.pdf"
+keywords = [
+  "statement", "bank statement", "account statement", "e-statement", "estatement",
+  "transaction history", "monthly statement", "last six months", "solvency",
+]
+examples = [
+  "Please send me my bank statement for the last six months.",
+  "I need an account statement for my visa application.",
+  "Can I get the transaction history of my savings account?",
+  "How do I request an e-statement for January to March?",
+  "Kindly provide a statement of my current account for tax purposes.",
+  "My embassy asked for six months of bank records, how can I get them?",
+  "I have not received my monthly statement this month.",
+  "Please share a printout of all transactions on my account since June.",
+]
+template = """
+Dear $name,
+
+Thank you for contacting $org about your account statement.
+
+Please fill in the attached statement request form and send it back from the email address registered with your \
+account. Statements are emailed as a password protected PDF within one working day of a valid request.
+
+Your reference is $ref.
+
+Regards,
+$org Customer Care
+"""
+
+[categories.account_opening]
+label = "Account opening"
+description = "Customer wants to open a new account and asks about documents or the process."
+action = "reply"
+document = "account-opening-checklist.pdf"
+keywords = [
+  "open an account", "open a new account", "opening an account", "account opening", "new account",
+  "savings account", "required documents", "documents needed", "open account",
+]
+examples = [
+  "I want to open a savings account, which documents do I need?",
+  "What is the process for opening a new account for my small business?",
+  "Can I open an account online or do I need to visit a branch?",
+  "Please tell me the requirements to open a student account.",
+  "I recently moved here and would like to become a customer of your bank.",
+  "What papers should I bring to start a joint account with my wife?",
+  "Is a minimum deposit required when opening a current account?",
+  "How can a foreign national open an account with you?",
+]
+template = """
+Dear $name,
+
+Thank you for choosing $org.
+
+The attached checklist lists the documents for each account type. You can start online and finish at any branch \
+with the originals, or bring everything to a branch in one visit. Most accounts are active the same day.
+
+Your reference is $ref.
+
+Regards,
+$org Customer Care
+"""
+
+[categories.card_issue]
+label = "Card issue"
+description = "Lost, stolen, blocked, captured or misused debit or credit card."
+action = "reply"
+keywords = [
+  "lost my card", "card lost", "stolen card", "card stolen", "block my card", "block card", "card blocked",
+  "card was stolen", "atm swallowed", "card captured", "unauthorized transaction", "debit card", "credit card",
+]
+examples = [
+  "I lost my debit card yesterday, please block it immediately.",
+  "My credit card was stolen at the market, what should I do?",
+  "The ATM swallowed my card this morning.",
+  "There is a transaction on my card that I did not make.",
+  "My card is not working at any shop, it says declined.",
+  "Someone used my card online without permission.",
+  "Please freeze my card, I cannot find my wallet.",
+  "My card got captured by the machine at the airport branch.",
+]
+template = """
+Dear $name,
+
+We are sorry to hear about the problem with your card.
+
+To stop any further use right away, block the card in the Demo Bank app (Cards > Block card) or call our 24 hour \
+card line at 16xxx. Never share your PIN, CVV or one time password with anyone, including bank staff.
+
+A card specialist will review your case and contact you.$followup
+
+Your reference is $ref.
+
+Regards,
+$org Card Services
+"""
+
+[categories.loan_inquiry]
+label = "Loan inquiry"
+description = "Questions about personal, home, car or business loans, rates, eligibility or EMI."
+action = "reply"
+document = "loan-products.pdf"
+keywords = [
+  "loan", "home loan", "car loan", "personal loan", "business loan", "interest rate", "emi", "mortgage",
+  "eligibility", "installment",
+]
+examples = [
+  "What is the interest rate for a home loan?",
+  "Am I eligible for a personal loan with a salary of 60,000?",
+  "I would like to finance a car, what options do you offer?",
+  "How much monthly installment would I pay on a five year loan?",
+  "Can my company borrow money to buy new machines?",
+  "Please explain the documents needed to apply for a mortgage.",
+  "Do you offer education financing for studying abroad?",
+  "I want to know the processing fee for a car loan.",
+]
+template = """
+Dear $name,
+
+Thank you for your interest in financing with $org.
+
+The attached sheet lists our personal, car, home and business loans with current rates, typical EMIs and the \
+documents each one needs. A relationship manager can give you an exact quote once we know the amount and tenure.
+
+Your reference is $ref.
+
+Regards,
+$org Lending Team
+"""
+
+[categories.complaint]
+label = "Complaint"
+description = "Customer is unhappy with service, staff, charges or delays and wants it addressed."
+action = "human"
+keywords = [
+  "complaint", "complain", "unacceptable", "disappointed", "worst service", "rude", "refund my", "escalate",
+  "frustrated", "not happy", "terrible", "complaining", "not satisfied", "dissatisfied", "disgraceful", "shouted",
+  "without my permission", "unauthorized", "unauthorised", "fraud", "lawyer", "legal action", "investigate",
+  "kharap",
+]
+examples = [
+  "I want to file a complaint about the rude staff at your branch.",
+  "This is unacceptable, I have been waiting three weeks for a response.",
+  "You charged me a fee I never agreed to, I want my money back.",
+  "I am very disappointed with your customer service.",
+  "Nobody answers the hotline, this is the worst bank I have dealt with.",
+  "Please escalate my case to a manager, I am tired of excuses.",
+  "My transfer has been stuck for ten days and nobody helps me.",
+  "The branch manager treated my mother badly yesterday.",
+]
+template = """
+Dear $name,
+
+Thank you for telling us about your experience, and we are sorry it fell short.
+
+Your message has been logged as a complaint and passed to our customer experience team. A person will contact you \
+within two working days.$followup
+
+Your reference is $ref.
+
+Regards,
+$org Customer Experience
+"""

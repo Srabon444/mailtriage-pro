@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MailTriage Pro{% endblock %}</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+{% if user %}
+<header class="top">
+  <a class="brand" href="/inbox" aria-label="MailTriage Pro home">
+    <img class="logo logo-light" src="/static/logo-light.svg" alt="MailTriage Pro">
+    <img class="logo logo-dark" src="/static/logo-dark.svg" alt="">
+  </a>
+  <nav>
+    {% set here = request.url.path %}
+    <a href="/inbox" {% if here.startswith('/inbox') %}aria-current="page"{% endif %}>Inbox</a>
+    <a href="/review" {% if here.startswith('/review') %}aria-current="page"{% endif %}>Review{% if review_count %} <span class="count">{{ review_count }}</span>{% endif %}</a>
+    <a href="/rules" {% if here.startswith('/rules') %}aria-current="page"{% endif %}>Rules</a>
+    <a href="/examples" {% if here.startswith('/examples') %}aria-current="page"{% endif %}>Examples</a>
+    <a href="/eval" {% if here.startswith('/eval') %}aria-current="page"{% endif %}>Evaluation</a>
+    <a href="/stats" {% if here.startswith('/stats') %}aria-current="page"{% endif %}>Stats</a>
+  </nav>
+  <form method="post" action="/logout" class="who">
+    <span>{{ user }}</span>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="link" type="submit">Sign out</button>
+  </form>
+</header>
+{% endif %}
+<main>
+  {% if flash %}<p class="flash" role="status">{{ flash }}</p>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
